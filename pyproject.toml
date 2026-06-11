@@ -9,7 +9,6 @@ description = "CPU-friendly 2D diffusion model for a coding-agent workshop"
 readme = "README.md"
 requires-python = ">=3.10,<3.13"
 dependencies = [
-  "imageio>=2.34,<3",
   "matplotlib>=3.8,<4",
   "numpy>=1.26,<3",
   "pillow>=10,<12",
