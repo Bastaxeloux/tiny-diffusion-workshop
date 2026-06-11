@@ -16,15 +16,26 @@ def image_to_points(
     count: int = 4096,
     threshold: int = 180,
     seed: int = 42,
+    foreground: str = "dark",
 ) -> np.ndarray:
     if not 0 <= threshold <= 255:
         raise ValueError("threshold must be between 0 and 255")
+    if foreground not in {"dark", "light"}:
+        raise ValueError("foreground must be 'dark' or 'light'")
 
-    image = Image.open(image_path).convert("L")
-    pixels = np.asarray(image)
-    candidates = np.argwhere(pixels < threshold)
+    source = Image.open(image_path).convert("RGBA")
+    rgba = np.asarray(source)
+    alpha = rgba[..., 3]
+    luminance = np.asarray(source.convert("RGB").convert("L"))
+    if foreground == "dark":
+        mask = (alpha > 32) & (luminance < threshold)
+    else:
+        mask = (alpha > 32) & (luminance > threshold)
+    candidates = np.argwhere(mask)
     if len(candidates) == 0:
-        raise ValueError("No dark pixels found. Check the image or increase --threshold.")
+        raise ValueError(
+            f"No {foreground} opaque pixels found. Check the image or --threshold."
+        )
 
     rng = np.random.default_rng(seed)
     indices = rng.integers(0, len(candidates), count)
@@ -47,6 +58,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("output", type=Path)
     parser.add_argument("--count", type=int, default=4096)
     parser.add_argument("--threshold", type=int, default=180)
+    parser.add_argument("--foreground", choices=["dark", "light"], default="dark")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--preview", type=Path)
     return parser.parse_args()
@@ -54,7 +66,13 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
-    points = image_to_points(args.image, args.count, args.threshold, args.seed)
+    points = image_to_points(
+        args.image,
+        args.count,
+        args.threshold,
+        args.seed,
+        args.foreground,
+    )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     np.save(args.output, points)
     print(f"points: {args.output}")
@@ -65,4 +83,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

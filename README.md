@@ -2,6 +2,16 @@
 
 A small CPU-friendly diffusion model for 2D point clouds.
 
+## Start the workshop
+
+After cloning the repository, open:
+
+```text
+guide/START_HERE.html
+```
+
+This page links to the installation guide and the practical workshop.
+
 This teaching project is a clean-room implementation inspired by the idea and
 visual demonstrations in [tanelp/tiny-diffusion](https://github.com/tanelp/tiny-diffusion).
 No source code from that repository is included because it does not currently
@@ -28,6 +38,7 @@ python -m pip install -e ".[dev]"
 
 python -m tiny_diffusion.train --dataset dino --steps 200
 python -m tiny_diffusion.sample --checkpoint checkpoints/dino.pt
+python -m tiny_diffusion.sample --checkpoint checkpoints/moons.pt
 ```
 
 Windows PowerShell activation:
@@ -47,6 +58,11 @@ python -m tiny_diffusion.sample \
 ```
 
 This keeps the final PNG and creates `outputs/dino_reverse.gif`.
+Use `--frame-duration 0.20` to control the time spent on each frame.
+
+The supplied checkpoints use 200 diffusion timesteps. GIF generation captures
+every second timestep so the complete reverse process remains visible without
+creating an unnecessarily large file.
 
 ## Image dataset
 
@@ -67,20 +83,14 @@ python -m tiny_diffusion.sample \
   --make-gif
 ```
 
-## Workshop recovery branches
+## Instructor recovery branches
 
-- `starter`: working static project, no structured agent context and no GIF.
-- `checkpoint-context`: expected documentation and agent instructions.
-- `checkpoint-gif`: working reverse-diffusion GIF.
-- `solution`: reviewed final state, prompts, examples, and review skill.
+Participants can follow the workshop from the default branch without using
+branches. The instructor keeps recovery branches only to unblock the session:
 
-Switch only if the live exercise is blocked:
-
-```bash
-git switch checkpoint-context
-git switch checkpoint-gif
-git switch solution
-```
+- `checkpoint-context`: documentation fallback;
+- `checkpoint-gif`: GIF fallback;
+- `solution`: reviewed final state.
 
 ## License
 

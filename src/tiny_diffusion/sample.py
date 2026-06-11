@@ -23,7 +23,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=123)
     parser.add_argument("--make-gif", action="store_true")
     parser.add_argument("--gif-output", type=Path)
-    parser.add_argument("--capture-every", type=int, default=2)
+    parser.add_argument("--capture-every", type=int, default=1)
+    parser.add_argument(
+        "--frame-duration",
+        type=float,
+        default=0.20,
+        help="Duration of each GIF frame in seconds.",
+    )
     return parser.parse_args()
 
 
@@ -34,7 +40,12 @@ def load_model(path: Path) -> tuple[NoisePredictor, Diffusion, dict]:
     if missing:
         names = ", ".join(sorted(missing))
         raise ValueError(f"Invalid checkpoint {path}: missing {names}")
-    model = NoisePredictor(hidden_size=data["hidden_size"])
+    model = NoisePredictor(
+        hidden_size=data["hidden_size"],
+        time_size=data.get("time_size", 32),
+        input_size=data.get("input_size", 0),
+        hidden_layers=data.get("hidden_layers", 3),
+    )
     model.load_state_dict(data["model_state"])
     model.eval()
     return model, Diffusion(timesteps=data["timesteps"]), data
@@ -82,15 +93,17 @@ def render_frame(
 def save_reverse_gif(
     frames: list[np.ndarray],
     output: str | Path,
-    duration: float = 0.12,
+    duration: float = 0.20,
 ) -> Path:
     if len(frames) < 2:
         raise ValueError("At least two reverse-diffusion frames are required")
+    if duration <= 0:
+        raise ValueError("duration must be positive")
     path = Path(output)
     path.parent.mkdir(parents=True, exist_ok=True)
     images = [render_frame(frame) for frame in frames]
-    images.extend([images[-1]] * 6)
-    imageio.mimsave(path, images, duration=duration, loop=0)
+    images.extend([images[-1]] * 10)
+    imageio.mimsave(path, images, duration=round(duration * 1000), loop=0)
     return path
 
 
@@ -110,7 +123,7 @@ def main() -> None:
     print(f"image: {output}")
     if args.make_gif:
         gif_output = args.gif_output or Path("outputs") / f"{metadata['dataset']}_reverse.gif"
-        save_reverse_gif(frames, gif_output)
+        save_reverse_gif(frames, gif_output, duration=args.frame_duration)
         print(f"gif:   {gif_output}")
 
 

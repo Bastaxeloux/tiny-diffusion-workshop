@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atelier agents de code</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center;
+           justify-content: center; padding: 56px 24px; font-family: Arial, sans-serif;
+           color: #29322e; background: #fafbfa; line-height: 1.5; }
+    main { width: 100%; max-width: 880px; }
+    h1 { margin: 0 0 12px; color: #263d32; font-size: 38px; text-align: center; }
+    .intro { max-width: 660px; margin: 0 auto 42px; color: #59625d;
+             font-size: 17px; text-align: center; }
+    .languages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+                 gap: 28px; }
+    section { padding: 28px; border: 1px solid #dfe4e1; border-radius: 8px;
+              background: white; }
+    h2 { margin: 0 0 18px; font-size: 22px; color: #31463b; }
+    a { display: block; margin: 10px 0; padding: 13px 15px;
+        border: 1px solid #d7ddda; border-radius: 5px; color: #31463b;
+        background: #fbfcfb; font-weight: 600; text-decoration: none; }
+    a:hover { border-color: #7f9a8b; background: #f4f7f5; }
+    @media (max-width: 650px) { .languages { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Coding agents workshop</h1>
+    <p class="intro">Choose your language, complete the installation guide,
+    then continue with the practical workshop. Both versions contain the same
+    commands, prompts and exercises.</p>
+    <div class="languages">
+      <section>
+        <h2>Français</h2>
+        <a href="01_INSTALLATION.html">1. Installation et configuration</a>
+        <a href="02_WORKSHOP.html">2. Atelier pratique</a>
+      </section>
+      <section>
+        <h2>English</h2>
+        <a href="01_INSTALLATION_EN.html">1. Installation and setup</a>
+        <a href="02_WORKSHOP_EN.html">2. Practical workshop</a>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

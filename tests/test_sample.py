@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 import torch
+from PIL import Image
 
 from tiny_diffusion.diffusion import Diffusion
 from tiny_diffusion.model import NoisePredictor
@@ -21,9 +22,20 @@ def test_save_reverse_gif(tmp_path):
         np.zeros((10, 2), dtype=np.float32),
         np.ones((10, 2), dtype=np.float32),
     ]
-    output = save_reverse_gif(frames, tmp_path / "reverse.gif")
+    output = save_reverse_gif(frames, tmp_path / "reverse.gif", duration=0.25)
     assert output.exists()
     assert output.stat().st_size > 0
+    with Image.open(output) as image:
+        assert image.info["duration"] == 250
+
+
+def test_save_reverse_gif_rejects_invalid_duration(tmp_path):
+    frames = [
+        np.zeros((10, 2), dtype=np.float32),
+        np.ones((10, 2), dtype=np.float32),
+    ]
+    with pytest.raises(ValueError, match="duration"):
+        save_reverse_gif(frames, tmp_path / "reverse.gif", duration=0)
 
 
 def test_load_model_rejects_incomplete_checkpoint(tmp_path):

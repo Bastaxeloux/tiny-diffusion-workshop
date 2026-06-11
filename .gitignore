@@ -4,8 +4,24 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 .DS_Store
+.env
+.env.*
+!.env.example
 
 outputs/*
 !outputs/.gitkeep
+!outputs/dino.png
+!outputs/dino_reverse.gif
+!outputs/dino_training_data.png
+!outputs/moons.png
+!outputs/moons_reverse.gif
+!outputs/moons_training_data.png
+!outputs/cnrs.png
+!outputs/cnrs_points.png
+!outputs/cnrs_reverse.gif
+!outputs/cnrs_training_data.png
 checkpoints/*
 !checkpoints/.gitkeep
+!checkpoints/dino.pt
+!checkpoints/moons.pt
+!checkpoints/cnrs.pt

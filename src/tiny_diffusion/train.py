@@ -21,11 +21,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--dataset", choices=["dino", "heart", "circle", "moons", "image"], default="dino")
     parser.add_argument("--points", type=Path)
     parser.add_argument("--steps", type=int, default=200)
-    parser.add_argument("--batch-size", type=int, default=256)
-    parser.add_argument("--dataset-size", type=int, default=4096)
-    parser.add_argument("--timesteps", type=int, default=50)
-    parser.add_argument("--hidden-size", type=int, default=96)
-    parser.add_argument("--learning-rate", type=float, default=2e-3)
+    parser.add_argument("--batch-size", type=int, default=64)
+    parser.add_argument("--dataset-size", type=int, default=8000)
+    parser.add_argument("--timesteps", type=int, default=200)
+    parser.add_argument("--hidden-size", type=int, default=128)
+    parser.add_argument("--time-size", type=int, default=64)
+    parser.add_argument("--input-size", type=int, default=64)
+    parser.add_argument("--hidden-layers", type=int, default=3)
+    parser.add_argument("--learning-rate", type=float, default=1e-3)
     parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--preview", type=Path)
     parser.add_argument("--seed", type=int, default=42)
@@ -49,7 +52,12 @@ def main() -> None:
     save_scatter(points, preview, title=f"Training data: {args.dataset}")
     training_points = as_tensor(points)
 
-    model = NoisePredictor(hidden_size=args.hidden_size)
+    model = NoisePredictor(
+        hidden_size=args.hidden_size,
+        time_size=args.time_size,
+        input_size=args.input_size,
+        hidden_layers=args.hidden_layers,
+    )
     diffusion = Diffusion(timesteps=args.timesteps)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate)
 
@@ -77,6 +85,9 @@ def main() -> None:
             "model_state": model.state_dict(),
             "dataset": args.dataset,
             "hidden_size": args.hidden_size,
+            "time_size": args.time_size,
+            "input_size": args.input_size,
+            "hidden_layers": args.hidden_layers,
             "timesteps": args.timesteps,
             "seed": args.seed,
         },
@@ -88,4 +99,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
