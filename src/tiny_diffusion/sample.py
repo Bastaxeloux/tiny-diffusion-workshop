@@ -28,7 +28,12 @@ def parse_args() -> argparse.Namespace:
 
 
 def load_model(path: Path) -> tuple[NoisePredictor, Diffusion, dict]:
-    data = torch.load(path, map_location="cpu", weights_only=False)
+    data = torch.load(path, map_location="cpu", weights_only=True)
+    required = {"model_state", "dataset", "hidden_size", "timesteps"}
+    missing = required.difference(data)
+    if missing:
+        names = ", ".join(sorted(missing))
+        raise ValueError(f"Invalid checkpoint {path}: missing {names}")
     model = NoisePredictor(hidden_size=data["hidden_size"])
     model.load_state_dict(data["model_state"])
     model.eval()

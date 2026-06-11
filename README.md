@@ -36,6 +36,18 @@ Windows PowerShell activation:
 .\.venv\Scripts\Activate.ps1
 ```
 
+## Reverse-diffusion GIF
+
+The `solution` and `checkpoint-gif` branches add:
+
+```bash
+python -m tiny_diffusion.sample \
+  --checkpoint checkpoints/dino.pt \
+  --make-gif
+```
+
+This keeps the final PNG and creates `outputs/dino_reverse.gif`.
+
 ## Image dataset
 
 ```bash
@@ -51,5 +63,26 @@ python -m tiny_diffusion.train \
 
 python -m tiny_diffusion.sample \
   --checkpoint checkpoints/image.pt \
-  --output outputs/image.png
+  --output outputs/image.png \
+  --make-gif
 ```
+
+## Workshop recovery branches
+
+- `starter`: working static project, no structured agent context and no GIF.
+- `checkpoint-context`: expected documentation and agent instructions.
+- `checkpoint-gif`: working reverse-diffusion GIF.
+- `solution`: reviewed final state, prompts, examples, and review skill.
+
+Switch only if the live exercise is blocked:
+
+```bash
+git switch checkpoint-context
+git switch checkpoint-gif
+git switch solution
+```
+
+## License
+
+This clean-room implementation is released under the MIT License. See
+`ATTRIBUTION.md` for the projects that inspired the workshop.

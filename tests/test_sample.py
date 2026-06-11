@@ -1,8 +1,10 @@
 import numpy as np
+import pytest
+import torch
 
 from tiny_diffusion.diffusion import Diffusion
 from tiny_diffusion.model import NoisePredictor
-from tiny_diffusion.sample import sample_points, save_reverse_gif
+from tiny_diffusion.sample import load_model, sample_points, save_reverse_gif
 
 
 def test_sample_points_can_capture_reverse_trajectory():
@@ -22,3 +24,10 @@ def test_save_reverse_gif(tmp_path):
     output = save_reverse_gif(frames, tmp_path / "reverse.gif")
     assert output.exists()
     assert output.stat().st_size > 0
+
+
+def test_load_model_rejects_incomplete_checkpoint(tmp_path):
+    path = tmp_path / "broken.pt"
+    torch.save({"dataset": "dino"}, path)
+    with pytest.raises(ValueError, match="missing"):
+        load_model(path)

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review Diff"
+  short_description: "Review a code diff before accepting changes"
+  default_prompt: "Use $review-diff to review the current Git diff and report actionable findings before making changes."
