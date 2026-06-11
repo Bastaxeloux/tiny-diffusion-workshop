@@ -7,6 +7,17 @@ visual demonstrations in [tanelp/tiny-diffusion](https://github.com/tanelp/tiny-
 No source code from that repository is included because it does not currently
 declare a software license.
 
+## Project map
+
+- `src/tiny_diffusion/`: implementation and command-line modules.
+- `tests/`: focused tests that do not require model training.
+- `data/`: source images and converted point clouds.
+- `checkpoints/`: pretrained workshop fallbacks.
+- `outputs/`: generated images.
+- `docs/`: stable project context and development workflow.
+
+Coding agents should read `AGENTS.md` or `CLAUDE.md` before modifying the project.
+
 ## Quick start
 
 ```bash
@@ -42,4 +53,3 @@ python -m tiny_diffusion.sample \
   --checkpoint checkpoints/image.pt \
   --output outputs/image.png
 ```
-
