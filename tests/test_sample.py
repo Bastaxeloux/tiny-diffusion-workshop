@@ -1,0 +1,24 @@
+import numpy as np
+
+from tiny_diffusion.diffusion import Diffusion
+from tiny_diffusion.model import NoisePredictor
+from tiny_diffusion.sample import sample_points, save_reverse_gif
+
+
+def test_sample_points_can_capture_reverse_trajectory():
+    model = NoisePredictor(hidden_size=16)
+    diffusion = Diffusion(timesteps=5)
+    points, frames = sample_points(model, diffusion, count=20, seed=3, capture_every=2)
+    assert points.shape == (20, 2)
+    assert len(frames) >= 3
+    assert all(frame.shape == (20, 2) for frame in frames)
+
+
+def test_save_reverse_gif(tmp_path):
+    frames = [
+        np.zeros((10, 2), dtype=np.float32),
+        np.ones((10, 2), dtype=np.float32),
+    ]
+    output = save_reverse_gif(frames, tmp_path / "reverse.gif")
+    assert output.exists()
+    assert output.stat().st_size > 0

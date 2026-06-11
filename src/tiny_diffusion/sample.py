@@ -5,8 +5,10 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+import imageio.v2 as imageio
 import numpy as np
 import torch
+from PIL import Image, ImageDraw
 
 from .diffusion import Diffusion
 from .model import NoisePredictor
@@ -19,6 +21,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--output", type=Path)
     parser.add_argument("--points", type=int, default=1500)
     parser.add_argument("--seed", type=int, default=123)
+    parser.add_argument("--make-gif", action="store_true")
+    parser.add_argument("--gif-output", type=Path)
+    parser.add_argument("--capture-every", type=int, default=2)
     return parser.parse_args()
 
 
@@ -36,25 +41,73 @@ def sample_points(
     diffusion: Diffusion,
     count: int,
     seed: int,
-) -> np.ndarray:
+    capture_every: int | None = None,
+) -> tuple[np.ndarray, list[np.ndarray]]:
+    if capture_every is not None and capture_every < 1:
+        raise ValueError("capture_every must be at least 1")
+
     torch.manual_seed(seed)
     points = torch.randn(count, 2)
+    frames = [points.numpy().copy()] if capture_every else []
     for timestep in reversed(range(diffusion.timesteps)):
         batch_timesteps = torch.full((count,), timestep, dtype=torch.long)
         predicted_noise = model(points, batch_timesteps)
         points = diffusion.reverse_step(points, predicted_noise, timestep)
-    return points.numpy()
+        if capture_every and (timestep % capture_every == 0 or timestep == 0):
+            frames.append(points.numpy().copy())
+    return points.numpy(), frames
+
+
+def render_frame(
+    points: np.ndarray,
+    size: int = 520,
+    limits: tuple[float, float] = (-3.2, 3.2),
+) -> np.ndarray:
+    image = Image.new("RGB", (size, size), "white")
+    draw = ImageDraw.Draw(image)
+    low, high = limits
+    scale = (size - 1) / (high - low)
+    x = ((points[:, 0] - low) * scale).clip(0, size - 1)
+    y = (size - 1 - (points[:, 1] - low) * scale).clip(0, size - 1)
+    for px, py in zip(x, y, strict=True):
+        draw.ellipse((px - 2, py - 2, px + 2, py + 2), fill="#d65a31")
+    return np.asarray(image)
+
+
+def save_reverse_gif(
+    frames: list[np.ndarray],
+    output: str | Path,
+    duration: float = 0.12,
+) -> Path:
+    if len(frames) < 2:
+        raise ValueError("At least two reverse-diffusion frames are required")
+    path = Path(output)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    images = [render_frame(frame) for frame in frames]
+    images.extend([images[-1]] * 6)
+    imageio.mimsave(path, images, duration=duration, loop=0)
+    return path
 
 
 def main() -> None:
     args = parse_args()
     model, diffusion, metadata = load_model(args.checkpoint)
     output = args.output or Path("outputs") / f"{metadata['dataset']}.png"
-    points = sample_points(model, diffusion, args.points, args.seed)
+    capture_every = args.capture_every if args.make_gif else None
+    points, frames = sample_points(
+        model,
+        diffusion,
+        args.points,
+        args.seed,
+        capture_every=capture_every,
+    )
     save_scatter(points, output, title=f"Generated: {metadata['dataset']}")
     print(f"image: {output}")
+    if args.make_gif:
+        gif_output = args.gif_output or Path("outputs") / f"{metadata['dataset']}_reverse.gif"
+        save_reverse_gif(frames, gif_output)
+        print(f"gif:   {gif_output}")
 
 
 if __name__ == "__main__":
     main()
-
